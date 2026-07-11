@@ -99,10 +99,12 @@ def cmd_simulate_change(network, source, destination):
 def cmd_performance(sizes, save):
     try:
         import performance
-        performance.run_analysis(sizes=sizes)
-        performance.print_table()
+        results = performance.run_analysis(sizes=sizes)
+        performance.print_table(results)
         if save:
-            performance.save_chart(save)
+            performance.plot_charts(results, save_path=save)
+        else:
+            performance.plot_charts(results)
     except ImportError:
         print("not yet implemented")
 
