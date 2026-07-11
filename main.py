@@ -3,8 +3,6 @@ import io
 import os
 import sys
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
-
 from network import Network
 from dijkstra import build_all_routing_tables
 from router import Router
@@ -19,7 +17,7 @@ def _build_routers(network, routing_tables):
 
 
 def cmd_show_topology(network):
-    labels = network.get_routers()
+    labels = sorted(network.get_routers())
     matrix = network.to_adjacency_matrix()
     col_w = max(len(l) for l in labels) + 2
     header = f"{'':>{col_w}}" + "".join(f"{l:>{col_w}}" for l in labels)
@@ -68,7 +66,7 @@ def cmd_simulate_change(network, source, destination):
         import simulation
         simulation.run_with_change(network, source, destination)
     except ImportError:
-        print("simulation.py not yet implemented")
+        print("not yet implemented")
 
 
 def cmd_performance(sizes, save):
@@ -79,10 +77,12 @@ def cmd_performance(sizes, save):
         if save:
             performance.save_chart(save)
     except ImportError:
-        print("performance.py not yet implemented")
+        print("not yet implemented")
 
 
 def main():
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+
     default_topology = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topology.csv')
 
     parser = argparse.ArgumentParser(description='CP372 Assignment 3 — Network Routing CLI')
