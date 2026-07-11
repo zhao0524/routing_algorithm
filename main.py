@@ -64,9 +64,36 @@ def cmd_forward(network, source, destination):
 def cmd_simulate_change(network, source, destination):
     try:
         import simulation
-        simulation.run_with_change(network, source, destination)
     except ImportError:
         print("not yet implemented")
+        return
+
+    result = simulation.run_with_change(network, source, destination)
+
+    before = result['before']
+    change = result['change']
+    after = result['after']
+
+    def fmt_path(path):
+        return " -> ".join(path) if path else "N/A"
+
+    def fmt_cost(cost):
+        return str(int(cost) if cost != float('inf') and cost == int(cost) else cost)
+
+    print(f"Topology Change Simulation: {source} -> {destination}")
+    print()
+    print("Before:")
+    print(f"  Path: {fmt_path(before['path'])}")
+    print(f"  Cost: {fmt_cost(before['cost'])}")
+    print()
+    print(f"Change: [{change['type']}] {change['description']}")
+    print()
+    print("After:")
+    if after['path'] is None:
+        print("  No path available")
+    else:
+        print(f"  Path: {fmt_path(after['path'])}")
+        print(f"  Cost: {fmt_cost(after['cost'])}")
 
 
 def cmd_performance(sizes, save):
